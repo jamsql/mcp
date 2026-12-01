@@ -1,14 +1,14 @@
-# @jamsql/mcp
+# Jam SQL Studio MCP bridge (`@jamsql/mcp`)
 
 [![jamsql/mcp MCP server](https://glama.ai/mcp/servers/jamsql/mcp/badges/score.svg)](https://glama.ai/mcp/servers/jamsql/mcp)
 
-Connects stdio MCP clients (Claude Desktop, Cursor, VS Code, and any client you configure with `npx`) to the local MCP server inside the [Jam SQL Studio](https://jamsql.com/) desktop app. Your AI tool can then list your saved connections and query SQL Server, PostgreSQL, MySQL/MariaDB, Oracle and SQLite under the permission level you set in the app.
+[Jam SQL Studio](https://jamsql.com/) is a desktop SQL client with a built-in local MCP server. It is an Electron app for macOS, Windows and Linux. It works with SQL Server and Azure SQL, PostgreSQL, MySQL and MariaDB, Oracle, SQLite and Azure Data Explorer (KQL), and with Azure Storage accounts. Through its MCP server, an AI tool can list your saved connections, read schemas and run SQL.
 
-The package forwards MCP messages between the client's stdin/stdout and the app's `http://127.0.0.1:<port>/mcp` endpoint. It finds the endpoint and the token on its own, the same way the `jam-sql` CLI does, so the client configuration contains no port and no token.
+This package is the stdio bridge to that server. Claude Desktop, Cursor, VS Code and other clients that start MCP servers with a command use it through `npx -y @jamsql/mcp` (Node.js 18 or newer). Claude Code and Codex can also connect to the app's local HTTP endpoint directly. The bridge finds the endpoint and the token on its own, so your client configuration holds no port, token, password or connection string.
 
-Full documentation: <https://jamsql.com/docs/ai-integrations-mcp/#stdio-bridge>
+The app keeps your database credentials and runs every query itself. Queries are off by default: for each connection you choose **Block** (the default), **Read-only**, or **Confirm**, where each write waits for your approval in the app. Jam SQL Studio is free for personal, non-commercial use; any commercial use needs Pro ([pricing](https://jamsql.com/pricing/)). This bridge is MIT-licensed; the app itself is not open source.
 
-Jam SQL Studio: [website](https://jamsql.com/) · [download](https://jamsql.com/download/) · [documentation](https://jamsql.com/docs/) · [pricing](https://jamsql.com/pricing/)
+Documentation: <https://jamsql.com/docs/ai-integrations-mcp/> · bridge setup: <https://jamsql.com/docs/ai-integrations-mcp/#stdio-bridge> · [download](https://jamsql.com/download/)
 
 ## What your AI tool can do through it
 
@@ -115,6 +115,8 @@ Set the endpoint and the token from **Settings → AI Integrations** in the clie
 The `jam-sql` CLI's variable names `JAM_SQL_MCP_ENDPOINT` and `JAM_SQL_MCP_TOKEN` are accepted too.
 
 ## What happens when the app restarts
+
+The package forwards MCP messages between the client's stdin/stdout and the app's `http://127.0.0.1:<port>/mcp` endpoint. It finds the endpoint and the token on its own, the same way the `jam-sql` CLI does, so the client configuration contains no port and no token.
 
 The app's MCP sessions end when the app restarts or its MCP server is switched off and on. The bridge notices, opens a new session with the client's original `initialize` parameters and retries the request, so the client keeps working without a restart. If the app comes back on a different port, the bridge reads the new port from the discovery file. A request that already reached the app is never sent twice; if its answer is lost, the client gets an error instead.
 
